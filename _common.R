@@ -5,13 +5,20 @@ library(glue)
 # Functions for building showcase
 
 get_showcase_df <- function(semester) {
-    df <- read_csv(here::here('showcase', glue('{semester}.csv'))) %>% 
+    df <- read_csv(here::here('showcase', glue('{semester}.csv')))
+    # Optional `url` column: link to an external site (e.g. a team's GitHub
+    # Pages site) instead of the local showcase/{semester}/{stub}.html report
+    if (!'url' %in% names(df)) df$url <- NA_character_
+    df <- df %>%
         mutate(
+            link = ifelse(
+                is.na(url), glue('/showcase/{semester}/{stub}.html'), url
+            ),
             img = glue(
                 '<img src="/showcase/{semester}/{stub}.{img}" width = 100%>'
             ),
             title = glue(
-                '<h3><a href="/showcase/{semester}/{stub}.html"
+                '<h3><a href="{link}"
                 target="_blank">{title}</a></h3>
     by {student}'
             ),
